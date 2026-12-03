@@ -229,7 +229,7 @@ test('enabling 10-min mode opens available pack, stores card history, and schedu
     if (message.type === MSG.FETCH_STATE) {
       return {
         ok: true,
-        username: 'shin',
+        username: 'demo_user',
         packState: {
           packs: 1,
           cap: 10,
@@ -299,7 +299,7 @@ test('auto-claims ready quests before and after opening packs and updates bonus 
     if (message.type === MSG.FETCH_STATE) {
       return {
         ok: true,
-        username: 'shinjoiak',
+        username: 'demo_user',
         packState: {
           packs: 1,
           cap: 10,
@@ -407,7 +407,7 @@ test('CLAIM_QUESTS_NOW claims ready quests manually without opening packs even w
     if (message.type === MSG.FETCH_STATE) {
       return {
         ok: true,
-        username: 'shinjoiak',
+        username: 'demo_user',
         packState: { packs: 5, cap: 10, bonus: 0, intervalMs: 600_000, serverNow: now, nextPackAt: now + 600_000 },
       };
     }
@@ -452,7 +452,7 @@ test('100-min mode waits when packs < cap and opens all when packs === cap', asy
     if (message.type === MSG.FETCH_STATE) {
       return {
         ok: true,
-        username: 'shin',
+        username: 'demo_user',
         packState: {
           packs: 4,
           cap: 10,
@@ -486,7 +486,7 @@ test('100-min mode waits when packs < cap and opens all when packs === cap', asy
     if (message.type === MSG.FETCH_STATE) {
       return {
         ok: true,
-        username: 'shin',
+        username: 'demo_user',
         packState: {
           packs: 10,
           cap: 10,
@@ -561,7 +561,7 @@ test('server maintenance (5xx) enters waiting_server backoff (2m->5m->10m) and a
     if (message.type === MSG.FETCH_STATE) {
       return {
         ok: true,
-        username: 'shinjoiak',
+        username: 'demo_user',
         packState: {
           packs: 2,
           cap: 10,
@@ -619,7 +619,7 @@ test('sends Discord webhook only for Legendary+ pulls and never pauses automatio
     if (message.type === MSG.FETCH_STATE) {
       return {
         ok: true,
-        username: 'shinjoiak',
+        username: 'demo_user',
         packState: { packs: 1, cap: 10, bonus: 0, intervalMs: 600_000, serverNow: now, nextPackAt: now + 600_000 },
       };
     }
@@ -639,7 +639,7 @@ test('sends Discord webhook only for Legendary+ pulls and never pauses automatio
     if (message.type === MSG.FETCH_STATE) {
       return {
         ok: true,
-        username: 'shinjoiak',
+        username: 'demo_user',
         packState: { packs: 1, cap: 10, bonus: 0, intervalMs: 600_000, serverNow: now, nextPackAt: now + 600_000 },
       };
     }
@@ -749,7 +749,7 @@ test('injects content script fallback when existing tab has no listener yet', as
     if (message.type === MSG.FETCH_STATE) {
       return {
         ok: true,
-        username: 'shin',
+        username: 'demo_user',
         packState: {
           packs: 0,
           cap: 10,
@@ -770,7 +770,7 @@ test('injects content script fallback when existing tab has no listener yet', as
     'src/content/in-site-ui.js',
     'src/content/content.js',
   ]);
-  assert.equal(res.snapshot.runtime.username, 'shin');
+  assert.equal(res.snapshot.runtime.username, 'demo_user');
 });
 
 test('GIFT_ALARM_NAME polls /api/holiday/gift every 4 min, preserves 100-min pack timer, and claims +1 bonus pack', async () => {
@@ -789,7 +789,7 @@ test('GIFT_ALARM_NAME polls /api/holiday/gift every 4 min, preserves 100-min pac
       stateCalls++;
       return {
         ok: true,
-        username: 'shinjoiak',
+        username: 'demo_user',
         packState: {
           packs: 3,
           cap: 10,
@@ -884,7 +884,7 @@ test('GIFT_SPAWNED immediately claims reindeer and opens +1 pack in 10-min mode 
     if (message.type === MSG.FETCH_STATE) {
       return {
         ok: true,
-        username: 'shinjoiak',
+        username: 'demo_user',
         packState: {
           packs: 0,
           cap: 10,
@@ -975,7 +975,7 @@ test('CHECK_GIFT_NOW manually checks and claims reindeer without opening packs w
     if (message.type === MSG.FETCH_STATE) {
       return {
         ok: true,
-        username: 'shinjoiak',
+        username: 'demo_user',
         packState: { packs: 2, cap: 10, bonus: 0, intervalMs: 600_000, serverNow: now, nextPackAt: now + 600_000 },
       };
     }
@@ -1018,7 +1018,7 @@ test('gift poll handles 503 maintenance by clearing GIFT_ALARM_NAME and entering
     if (message.type === MSG.FETCH_STATE) {
       return {
         ok: true,
-        username: 'shinjoiak',
+        username: 'demo_user',
         packState: { packs: 0, cap: 10, bonus: 0, intervalMs: 600_000, serverNow: now, nextPackAt: now + 600_000 },
       };
     }
@@ -1061,7 +1061,7 @@ test('auto-favorites pulled cards matching normal and holo rank ranges and track
     if (message.type === MSG.FETCH_STATE) {
       return {
         ok: true,
-        username: 'shinjoiak',
+        username: 'demo_user',
         packState: { packs: 2, cap: 10, bonus: 0, intervalMs: 600_000, serverNow: now, nextPackAt: now + 600_000 },
       };
     }
