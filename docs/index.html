@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>DemonGacha Auto Opener — Chrome &amp; Chromium Extension</title>
+  <meta
+    name="description"
+    content="Chromium Manifest V3 extension for Extreme Demon Gacha (demongacha.com) that automates pack opening, holiday quests, reindeer presents, Top Rank favorites, and Discord Legendary+ alerts."
+  >
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="DemonGacha Auto Opener — Chrome &amp; Chromium Extension">
+  <meta
+    property="og:description"
+    content="Automate DemonGacha pack opening (10m/100m), quest &amp; reindeer claiming, Top Rank &amp; Holo auto-favorites, and Discord Legendary+ notifications."
+  >
+  <meta property="og:url" content="https://henriquefilinto.github.io/demongacha-auto-opener/">
+  <link rel="canonical" href="https://henriquefilinto.github.io/demongacha-auto-opener/">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "DemonGacha Auto Opener",
+      "applicationCategory": "BrowserApplication",
+      "operatingSystem": "Chrome, Brave, Edge, Vivaldi, Opera (Chromium MV3)",
+      "softwareVersion": "1.5.0",
+      "description": "Chromium MV3 extension for Extreme Demon Gacha (demongacha.com) automating pack opening, quests, reindeer gifts, Top Rank favorites, and Discord Legendary+ alerts.",
+      "url": "https://github.com/HenriqueFilinto/demongacha-auto-opener",
+      "downloadUrl": "https://github.com/HenriqueFilinto/demongacha-auto-opener/releases/latest"
+    }
+  </script>
+  <style>
+    :root {
+      color-scheme: dark light;
+
+      --bg-light: #f6f5f9;
+      --bg-dark: #0b0a10;
+      --surface-light: #ffffff;
+      --surface-dark: #15131d;
+      --border-light: #e2dfec;
+      --border-dark: #2a2636;
+      --text-light: #16131f;
+      --text-dark: #f3f1f8;
+      --muted-light: #555066;
+      --muted-dark: #a29bb5;
+      --brand-light: #c2182b;
+      --brand-dark: #ff4d5e;
+      --brand-text-light: #ffffff;
+      --brand-text-dark: #190407;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --border: var(--border-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --brand: var(--brand-light);
+      --brand-text: var(--brand-text-light);
+
+      @media (prefers-color-scheme: dark) {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --border: var(--border-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --brand: var(--brand-dark);
+        --brand-text: var(--brand-text-dark);
+      }
+
+      @supports (color: light-dark(white, black)) {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --brand: light-dark(var(--brand-light), var(--brand-dark));
+        --brand-text: light-dark(var(--brand-text-light), var(--brand-text-dark));
+      }
+
+      accent-color: var(--brand);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    .skip-link:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .skip-link:focus {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 100;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: var(--brand);
+      color: var(--brand-text);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px 20px 56px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    nav ul {
+      display: flex;
+      gap: 16px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+      padding: 6px 8px;
+      border-radius: 6px;
+    }
+
+    nav a:hover { color: var(--text); }
+
+    :where(a, button, summary):focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .hero {
+      padding: 36px 0 28px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .lead {
+      margin: 0 0 22px;
+      font-size: 1.08rem;
+      color: var(--muted);
+      max-width: 68ch;
+    }
+
+    .cta-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      border-color: transparent;
+      background: var(--brand);
+      color: var(--brand-text);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+      margin: 18px 0 32px;
+    }
+
+    .card {
+      padding: 16px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    h2 {
+      margin: 32px 0 12px;
+      font-size: 1.35rem;
+    }
+
+    ol {
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    details {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      padding: 12px 16px;
+      margin-bottom: 10px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    details p {
+      margin: 10px 0 0;
+      color: var(--muted);
+    }
+
+    footer {
+      margin-top: 44px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <header>
+      <div class="brand">
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <rect x="2" y="2" width="20" height="20" rx="5" fill="#c2182b" />
+          <rect x="7" y="5" width="10" height="14" rx="2" fill="#f8fafc" />
+          <rect x="7" y="5" width="10" height="3.2" rx="1" fill="#f59e0b" />
+          <polygon points="12,10 15,13.5 12,17 9,13.5" fill="#dc2626" />
+        </svg>
+        <span>DemonGacha Auto Opener</span>
+      </div>
+      <nav aria-label="Primary">
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#install">Install</a></li>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="https://github.com/HenriqueFilinto/demongacha-auto-opener">GitHub</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <section class="hero">
+        <h1>DemonGacha Auto Opener for Chrome &amp; Chromium</h1>
+        <p class="lead">
+          Open packs without animations on Extreme Demon Gacha (<code>demongacha.com</code>), auto-claim holiday quests and reindeer presents, auto-favorite Top Rank and Holo cards, and get Discord alerts for Legendary, Mythic, and Apex pulls.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/HenriqueFilinto/demongacha-auto-opener/releases/latest">
+            Download v1.5.0 (.zip)
+          </a>
+          <a class="btn" href="https://github.com/HenriqueFilinto/demongacha-auto-opener">
+            View Source on GitHub
+          </a>
+        </div>
+      </section>
+
+      <section id="features">
+        <h2>Core Automation Features</h2>
+        <div class="grid">
+          <article class="card">
+            <h3>10 min &amp; 100 min Pack Modes</h3>
+            <p>Open packs immediately as they recharge or wait for the 10/10 cap, synced to server time via <code>chrome.alarms</code>.</p>
+          </article>
+          <article class="card">
+            <h3>Quests &amp; Reindeer Gifts</h3>
+            <p>Claims completed quest stages around pack openings and polls <code>/api/holiday/gift</code> plus <code>#giftSprite</code> every 4 minutes.</p>
+          </article>
+          <article class="card">
+            <h3>Top Rank &amp; Holo Auto-Favorites</h3>
+            <p>Configure independent Top Rank ranges for normal cards and Holos, plus scan your existing collection anytime.</p>
+          </article>
+          <article class="card">
+            <h3>In-Site Extension Tab</h3>
+            <p>Adds a native-styled <code>Extension</code> / <code>Extensão</code> tab at <code>#/ext-settings</code> inside <code>demongacha.com</code>.</p>
+          </article>
+          <article class="card">
+            <h3>Discord Legendary+ Alerts</h3>
+            <p>Rich embeds for Legendary, Mythic, and Apex pulls with webhook secrets isolated in <code>chrome.storage.local</code> and closed Shadow DOM.</p>
+          </article>
+          <article class="card">
+            <h3>Maintenance &amp; Rate-Limit Guards</h3>
+            <p>Backs off automatically (2m &rarr; 5m &rarr; 10m) on <code>5xx</code> downtime and pauses safely on <code>401</code>/<code>403</code>/<code>429</code>.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="install">
+        <h2>How to Install (Developer Mode)</h2>
+        <ol>
+          <li>Download <code>demongacha-auto-opener-v1.5.0.zip</code> from the latest GitHub release and extract it to a folder.</li>
+          <li>Open <code>chrome://extensions</code> (or <code>brave://extensions</code>, <code>edge://extensions</code>, <code>vivaldi://extensions</code>).</li>
+          <li>Enable <strong>Developer mode</strong>, click <strong>Load unpacked</strong>, and select the extracted folder.</li>
+          <li>Open <code>https://demongacha.com/#/</code>, sign in, and configure everything in the <strong>Extension</strong> tab.</li>
+        </ol>
+      </section>
+
+      <section id="faq" aria-label="Frequently asked questions">
+        <h2>FAQ</h2>
+        <details name="faq">
+          <summary>Which browsers are supported?</summary>
+          <p>Any Chromium browser supporting Manifest V3, including Google Chrome, Brave, Microsoft Edge, Vivaldi, and Opera.</p>
+        </details>
+        <details name="faq">
+          <summary>Can page scripts access my Discord webhook token?</summary>
+          <p>No. The webhook URL stays in extension storage and the form runs inside a closed Shadow DOM, so scripts on the page only see a masked preview.</p>
+        </details>
+        <details name="faq">
+          <summary>Does it require keeping the site active in the foreground?</summary>
+          <p>You only need one open <code>demongacha.com</code> tab (it can stay in the background) so same-origin requests use your active session.</p>
+        </details>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Unofficial open-source Chromium MV3 extension for Extreme Demon Gacha.
+        <a href="https://github.com/HenriqueFilinto/demongacha-auto-opener">Repository</a>
+      </p>
+    </footer>
+  </div>
+</body>
+</html>

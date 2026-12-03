@@ -89,7 +89,7 @@ test('buildDiscordPullPayloads creates formatted embeds and chunks above 10 card
       },
       { name: 'Ignore Me', tier: 'Rare', rank: 400, holo: false },
     ],
-    'shinjoiak'
+    'demo_user'
   );
 
   assert.equal(single.length, 1);
@@ -98,14 +98,14 @@ test('buildDiscordPullPayloads creates formatted embeds and chunks above 10 card
   assert.match(embed.title, /\[APEX\] Tidal Wave \(HOLO\)/);
   assert.equal(embed.color, TIER_EMBED_COLORS.Apex);
   assert.equal(embed.thumbnail.url, 'https://i.ytimg.com/vi/abc/mqdefault.jpg');
-  assert.equal(embed.footer.text, 'DemonGacha Auto • @shinjoiak');
+  assert.equal(embed.footer.text, 'DemonGacha Auto • @demo_user');
   assert.ok(embed.fields.some((f) => f.name === 'Status' && f.value === '✦ NEW HOLO'));
   assert.ok(embed.fields.some((f) => f.name === 'Odds' && f.value.includes('2,000')));
 
   // Portuguese variant check
   const ptPayloads = buildDiscordPullPayloads(
     [{ name: 'Tidal Wave', tier: 'Apex', rank: 1, holo: true, isNew: true, isNewHolo: true, p: 0.0005 }],
-    'shinjoiak',
+    'demo_user',
     'pt'
   );
   assert.ok(ptPayloads[0].embeds[0].fields.some((f) => f.name === 'Chance' && f.value.includes('2.000')));
@@ -118,7 +118,7 @@ test('buildDiscordPullPayloads creates formatted embeds and chunks above 10 card
     holo: false,
     timestamp: 1_700_000_000_000,
   }));
-  const chunks = buildDiscordPullPayloads(many, 'shinjoiak');
+  const chunks = buildDiscordPullPayloads(many, 'demo_user');
   assert.equal(chunks.length, 2);
   assert.equal(chunks[0].embeds.length, 10);
   assert.equal(chunks[1].embeds.length, 2);
@@ -128,7 +128,7 @@ test('postDiscordWebhook handles 204 success and 404/429 errors cleanly', async 
   let calledUrl = '';
   const okRes = await postDiscordWebhook(
     VALID_URL,
-    buildDiscordTestPayload('shinjoiak'),
+    buildDiscordTestPayload('demo_user'),
     async (url) => {
       calledUrl = url;
       return { ok: true, status: 204 };
@@ -139,7 +139,7 @@ test('postDiscordWebhook handles 204 success and 404/429 errors cleanly', async 
 
   const notFound = await postDiscordWebhook(
     VALID_URL,
-    buildDiscordTestPayload('shinjoiak'),
+    buildDiscordTestPayload('demo_user'),
     async () => ({ ok: false, status: 404 })
   );
   assert.equal(notFound.ok, false);
@@ -148,7 +148,7 @@ test('postDiscordWebhook handles 204 success and 404/429 errors cleanly', async 
 
   const rateLimited = await postDiscordWebhook(
     VALID_URL,
-    buildDiscordTestPayload('shinjoiak'),
+    buildDiscordTestPayload('demo_user'),
     async () => ({ ok: false, status: 429 })
   );
   assert.equal(rateLimited.ok, false);
