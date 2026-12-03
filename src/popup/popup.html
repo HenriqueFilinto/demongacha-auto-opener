@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>DemonGacha Auto Opener</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <img class="logo" src="../../icons/icon-48.png" alt="" width="32" height="32">
+      <div class="title-group">
+        <h1 id="popupTitle">DemonGacha Auto</h1>
+        <span id="usernameLabel" class="subtitle" hidden></span>
+      </div>
+      <select id="languageSelect" class="lang-select" aria-label="Language" title="Language">
+        <option value="en">EN</option>
+        <option value="pt">PT</option>
+      </select>
+      <span id="statusBadge" class="status-pill" data-status="disabled">Disabled</span>
+    </header>
+
+    <section id="noticeBanner" class="banner" role="status" aria-live="polite" hidden>
+      <p id="noticeText"></p>
+    </section>
+
+    <section class="hero" aria-label="Pack status">
+      <div class="hero-main">
+        <div class="hero-block">
+          <span id="packsLabel" class="eyebrow">Packs</span>
+          <strong id="packsValue" class="hero-value">--</strong>
+          <span id="bonusValue" class="chip">Not synced</span>
+        </div>
+        <div class="hero-block hero-block-end">
+          <span id="nextLabel" class="eyebrow">Next open</span>
+          <strong id="countdownValue" class="hero-value mono">--:--</strong>
+          <span id="nextTimeValue" class="hero-sub">Stopped</span>
+        </div>
+      </div>
+      <progress id="packsProgress" class="pack-progress" max="10" value="0" aria-label="Stored packs"></progress>
+      <dl class="stats">
+        <div>
+          <dt id="statOpenedLabel">Opened</dt>
+          <dd id="statsPacksValue">0</dd>
+        </div>
+        <div>
+          <dt id="statQuestLabel">Quests</dt>
+          <dd id="statsQuestValue">0</dd>
+        </div>
+        <div>
+          <dt id="statGiftLabel">Reindeer</dt>
+          <dd id="statsGiftValue">0</dd>
+        </div>
+        <div>
+          <dt id="statFavLabel">Favs</dt>
+          <dd id="statsFavValue">0</dd>
+        </div>
+      </dl>
+    </section>
+
+    <label class="master-toggle" for="enabledInput">
+      <span class="master-text">
+        <strong id="masterTitle">Auto pack opener</strong>
+        <small id="masterSub">Detailed settings in the site tab</small>
+      </span>
+      <input id="enabledInput" type="checkbox" class="brand-check">
+    </label>
+
+    <section class="actions" aria-label="Main actions">
+      <button id="openSettingsTabBtn" type="button" class="btn btn-primary">Open Extension Settings on site</button>
+      <div class="actions-row">
+        <button id="openNowBtn" type="button" class="btn btn-secondary">Open available</button>
+        <button id="syncBtn" type="button" class="btn btn-secondary">Sync</button>
+      </div>
+    </section>
+
+    <footer id="popupFooter" class="footer">
+      Configure modes, auto-favorites, and Discord in the Extension tab on the site.
+    </footer>
+  </main>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
