@@ -6,6 +6,7 @@
   "description": "Chromium MV3 extension to automate DemonGacha pack opening via same-origin tab session.",
   "scripts": {
     "build:icons": "python scripts/generate_icons.py",
+    "package": "python scripts/package_extension.py",
     "test": "node --test"
   }
 }
