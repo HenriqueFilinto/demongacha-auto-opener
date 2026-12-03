@@ -1,0 +1,19 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Agent / IDE local files
+.gemini/
+.geminiignore
+.DS_Store
+Thumbs.db
+
+# Node / Build artifacts
+node_modules/
+npm-debug.log*
+*.crx
+*.pem
+*.zip
+dist/
+coverage/

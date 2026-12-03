@@ -1,0 +1,49 @@
+{
+  "manifest_version": 3,
+  "name": "DemonGacha Auto Opener",
+  "version": "1.5.0",
+  "description": "Automates DemonGacha pack opening (10/100 min), quest & reindeer claiming, rank auto-favorites, and Discord Legendary+ alerts.",
+  "permissions": [
+    "alarms",
+    "storage",
+    "tabs",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://demongacha.com/*",
+    "https://discord.com/api/webhooks/*",
+    "https://discordapp.com/api/webhooks/*",
+    "https://ptb.discord.com/api/webhooks/*",
+    "https://canary.discord.com/api/webhooks/*"
+  ],
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_title": "DemonGacha Auto Opener",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "background": {
+    "service_worker": "src/background/service-worker.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://demongacha.com/*"
+      ],
+      "js": [
+        "src/content/in-site-ui.js",
+        "src/content/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
