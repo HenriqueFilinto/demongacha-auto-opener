@@ -489,7 +489,12 @@
           ensureViewMounted();
         }
       });
-      nav.append(link);
+      const themeLink = document.getElementById('dgThemeNavLink');
+      if (themeLink && themeLink.parentElement === nav) {
+        nav.insertBefore(link, themeLink);
+      } else {
+        nav.append(link);
+      }
     } else {
       if (link.textContent !== label) link.textContent = label;
       if (link.title !== title) link.title = title;
@@ -895,6 +900,9 @@
     const humanJitterInput = el('input', { type: 'checkbox' });
     const humanJitterSpan = el('span', { textContent: str('humanJitterLabel') });
 
+    const tradeAnalyzerInput = el('input', { type: 'checkbox' });
+    const tradeAnalyzerSpan = el('span', { textContent: str('tradeAnalyzerLabel') });
+
     const autoPanel = el('section', { className: 'panel dg-ext-col' }, [
       autoPanelTitle,
       el('label', { className: 'check' }, [enabledInput, enabledLabelSpan]),
@@ -914,6 +922,7 @@
       el('label', { className: 'check' }, [autoClaimGiftInput, autoClaimGiftSpan]),
       el('div', { className: 'dg-ext-inline-bar' }, [giftText, checkGiftBtn]),
       el('label', { className: 'check' }, [humanJitterInput, humanJitterSpan]),
+      el('label', { className: 'check' }, [tradeAnalyzerInput, tradeAnalyzerSpan]),
     ]);
 
     // Panel 2: Auto-Favorite by Rank Range
@@ -923,7 +932,7 @@
     const favGeneralHint = el('span', { className: 'muted small', textContent: str('favGeneralHint') });
     const favFromSpan = el('span', { textContent: str('favRangeFrom') });
     const favMidSpan1 = el('span', { className: 'muted', textContent: str('favRangeMid') });
-    const favToSpan1 = el('span', { className: 'muted', textContent: str('favRangeTo') });
+    const favToSpan1 = el('span', { textContent: str('favRangeTo') });
     const favMinInput = el('input', { type: 'number', min: 1, max: 100000, step: 1, value: 1 });
     const favMaxInput = el('input', { type: 'number', min: 1, max: 100000, step: 1, value: 150 });
 
@@ -932,7 +941,7 @@
     const favHoloHint = el('span', { className: 'muted small', textContent: str('favHoloHint') });
     const favHoloFromSpan = el('span', { textContent: str('favHoloFrom') });
     const favMidSpan2 = el('span', { className: 'muted', textContent: str('favRangeMid') });
-    const favToSpan2 = el('span', { className: 'muted', textContent: str('favRangeTo') });
+    const favToSpan2 = el('span', { textContent: str('favRangeTo') });
     const favHoloMinInput = el('input', { type: 'number', min: 1, max: 100000, step: 1, value: 1 });
     const favHoloMaxInput = el('input', { type: 'number', min: 1, max: 100000, step: 1, value: 150 });
 
@@ -1018,6 +1027,7 @@
         autoClaimGiftInput,
         checkGiftBtn,
         humanJitterInput,
+        tradeAnalyzerInput,
         favEnabledInput,
         favHoloEnabledInput,
         saveFavBtn,
@@ -1099,6 +1109,9 @@
     );
     humanJitterInput.addEventListener('change', () =>
       patchSettings({ humanJitter: humanJitterInput.checked })
+    );
+    tradeAnalyzerInput.addEventListener('change', () =>
+      patchSettings({ tradeAnalyzerEnabled: tradeAnalyzerInput.checked })
     );
 
     favEnabledInput.addEventListener('change', () => {
@@ -1284,6 +1297,7 @@
       autoClaimGiftSpan.textContent = str('autoClaimGiftLabel');
       checkGiftBtn.textContent = str('checkGiftBtn');
       humanJitterSpan.textContent = str('humanJitterLabel');
+      tradeAnalyzerSpan.textContent = str('tradeAnalyzerLabel');
 
       favPanelTitle.textContent = str('sectionFavorites');
       favGeneralSpan.textContent = str('favGeneralLabel');
@@ -1492,6 +1506,7 @@
       autoClaimQuestsInput.checked = settings.autoClaimQuests !== false;
       autoClaimGiftInput.checked = settings.autoClaimGift !== false;
       humanJitterInput.checked = Boolean(settings.humanJitter);
+      tradeAnalyzerInput.checked = settings.tradeAnalyzerEnabled !== false;
 
       const qs = runtime.questState;
       if (runtime.lastQuestError) {

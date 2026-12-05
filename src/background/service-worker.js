@@ -29,6 +29,14 @@ import { isGiftClaimable, normalizeGiftState } from '../core/gifts.js';
 import { getLocaleStrings, normalizeLanguage, t } from '../core/i18n.js';
 import { normalizeQuestState, shouldClaimQuests } from '../core/quests.js';
 import {
+  buildThemeCss,
+  DEFAULT_THEME,
+  normalizeTheme,
+  THEME_PRESETS,
+  validateThemePatch,
+} from '../core/themes.js';
+import { analyzeTrade } from '../core/trade-analyzer.js';
+import {
   appendHistory,
   computeBackoffDelayMs,
   computeNextRunAt,
@@ -45,6 +53,22 @@ async function getSettings() {
   const merged = { ...DEFAULT_SETTINGS, ...(data[STORAGE_KEYS.SETTINGS] || {}) };
   merged.language = normalizeLanguage(merged.language);
   return merged;
+}
+
+async function getThemeConfig() {
+  const data = await chrome.storage.local.get(STORAGE_KEYS.THEME);
+  return normalizeTheme(data[STORAGE_KEYS.THEME]);
+}
+
+function getThemeErrorMessage(lang, errorCode) {
+  switch (errorCode) {
+    case 'IMAGE_TOO_LARGE':
+      return t(lang, 'themesErrImageTooLarge');
+    case 'INVALID_IMAGE_URL':
+      return t(lang, 'themesErrInvalidImageUrl');
+    default:
+      return t(lang, 'themesErrInvalidTheme');
+  }
 }
 
 async function saveSettings(patch) {
@@ -108,6 +132,10 @@ async function saveSettings(patch) {
         : current.autoFavHoloEnabled,
     autoFavHoloMinRank: holoRange.min,
     autoFavHoloMaxRank: holoRange.max,
+    tradeAnalyzerEnabled:
+      typeof patch.tradeAnalyzerEnabled === 'boolean'
+        ? patch.tradeAnalyzerEnabled
+        : current.tradeAnalyzerEnabled,
     discordWebhookUrl,
   };
   await chrome.storage.local.set({ [STORAGE_KEYS.SETTINGS]: next });
@@ -363,7 +391,12 @@ async function sendToTabWithFallback(tabId, message, lang = 'en') {
     try {
       await chrome.scripting.executeScript({
         target: { tabId },
-        files: ['src/content/in-site-ui.js', 'src/content/content.js'],
+        files: [
+          'src/content/in-site-ui.js',
+          'src/content/trade-ui.js',
+          'src/content/theme-ui.js',
+          'src/content/content.js',
+        ],
       });
       return await chrome.tabs.sendMessage(tabId, message);
     } catch (secondErr) {
@@ -1527,6 +1560,101 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             await chrome.tabs.create({ url: extUrl, active: true });
           }
           reply({ ok: true, snapshot: await getSnapshot() });
+          return;
+        }
+
+        case MSG.ANALYZE_TRADE: {
+          const settings = await getSettings();
+          const lang = settings.language;
+          const analysis = analyzeTrade({
+            trade: message.trade || null,
+            giveCards: message.giveCards || null,
+            getCards: message.getCards || null,
+            levelsById: message.levelsById || null,
+            serverScore: message.serverScore || null,
+          });
+          reply({
+            ok: true,
+            analysis,
+            language: lang,
+            strings: getLocaleStrings(lang),
+          });
+          return;
+        }
+
+        case MSG.GET_THEME: {
+          const settings = await getSettings();
+          const lang = settings.language;
+          const theme = await getThemeConfig();
+          reply({
+            ok: true,
+            theme,
+            css: buildThemeCss(theme),
+            presets: THEME_PRESETS,
+            language: lang,
+            strings: getLocaleStrings(lang),
+          });
+          return;
+        }
+
+        case MSG.PREVIEW_THEME: {
+          const settings = await getSettings();
+          const lang = settings.language;
+          const check = validateThemePatch(message.theme);
+          if (!check.ok) {
+            reply({
+              ok: false,
+              errorCode: check.errorCode,
+              message: getThemeErrorMessage(lang, check.errorCode),
+            });
+            return;
+          }
+          reply({
+            ok: true,
+            theme: check.theme,
+            css: buildThemeCss(check.theme),
+            language: lang,
+          });
+          return;
+        }
+
+        case MSG.UPDATE_THEME: {
+          const settings = await getSettings();
+          const lang = settings.language;
+          const check = validateThemePatch(message.theme);
+          if (!check.ok) {
+            reply({
+              ok: false,
+              errorCode: check.errorCode,
+              message: getThemeErrorMessage(lang, check.errorCode),
+            });
+            return;
+          }
+          await chrome.storage.local.set({ [STORAGE_KEYS.THEME]: check.theme });
+          reply({
+            ok: true,
+            theme: check.theme,
+            css: buildThemeCss(check.theme),
+            presets: THEME_PRESETS,
+            language: lang,
+            strings: getLocaleStrings(lang),
+          });
+          return;
+        }
+
+        case MSG.RESET_THEME: {
+          const settings = await getSettings();
+          const lang = settings.language;
+          await chrome.storage.local.remove(STORAGE_KEYS.THEME);
+          const resetTheme = { ...DEFAULT_THEME, colors: { ...DEFAULT_THEME.colors } };
+          reply({
+            ok: true,
+            theme: resetTheme,
+            css: '',
+            presets: THEME_PRESETS,
+            language: lang,
+            strings: getLocaleStrings(lang),
+          });
           return;
         }
 

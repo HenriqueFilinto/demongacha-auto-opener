@@ -41,6 +41,8 @@
       ],
       "js": [
         "src/content/in-site-ui.js",
+        "src/content/trade-ui.js",
+        "src/content/theme-ui.js",
         "src/content/content.js"
       ],
       "run_at": "document_idle"
