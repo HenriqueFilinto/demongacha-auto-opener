@@ -653,6 +653,16 @@
       return false;
     }
 
+    if (message.type === 'NAVIGATE_EXT_THEMES') {
+      if (globalThis.__DG_THEME_UI__?.navigate) {
+        globalThis.__DG_THEME_UI__.navigate();
+      } else {
+        location.hash = '#/ext-themes';
+      }
+      sendResponse({ ok: true });
+      return false;
+    }
+
     if (message.type === 'FETCH_STATE') {
       (async () => {
         sendResponse(await handleFetchState());
@@ -712,10 +722,130 @@
     return undefined;
   });
 
+  const LEVEL_CACHE_TTL_MS = 180_000;
+  const DRAFT_LEVEL_TTL_MS = 15_000;
+  const levelCache = new Map();
+
+  async function fetchTradeDetail(tradeId) {
+    if (!tradeId && tradeId !== 0) {
+      return { ok: false, status: 400, message: 'Invalid trade ID.' };
+    }
+    return await fetchJson(
+      `/api/trades/${encodeURIComponent(String(tradeId))}`,
+      {
+        method: 'GET',
+        headers: { accept: 'application/json' },
+      },
+      TIMEOUT_STATE_MS
+    );
+  }
+
+  async function fetchLevelDetail(levelId, ttlMs = LEVEL_CACHE_TTL_MS) {
+    const key = String(levelId ?? '');
+    if (!key) return null;
+
+    const now = Date.now();
+    const cached = levelCache.get(key);
+    if (cached && now - cached.fetchedAt < ttlMs) {
+      return cached.data;
+    }
+
+    const res = await fetchJson(
+      `/api/levels/${encodeURIComponent(key)}`,
+      {
+        method: 'GET',
+        headers: { accept: 'application/json' },
+      },
+      TIMEOUT_STATE_MS
+    );
+
+    if (!res.ok) {
+      if (
+        res.errorCode === 'RATE_LIMITED' ||
+        res.errorCode === 'NOT_LOGGED_IN' ||
+        res.errorCode === 'SERVER_MAINTENANCE'
+      ) {
+        throw Object.assign(new Error(res.message || 'Level fetch stopped'), { apiError: res });
+      }
+      return cached?.data ?? null;
+    }
+
+    if (res.data && typeof res.data === 'object') {
+      levelCache.set(key, { fetchedAt: Date.now(), data: res.data });
+      return res.data;
+    }
+    return null;
+  }
+
+  async function fetchLevelsById(levelIds, { fresh = false } = {}) {
+    const uniqueIds = [...new Set((levelIds || []).map((id) => String(id ?? '')).filter(Boolean))];
+    const ttlMs = fresh ? DRAFT_LEVEL_TTL_MS : LEVEL_CACHE_TTL_MS;
+    const out = {};
+    const CONCURRENCY = 3;
+    let index = 0;
+    let fatalError = null;
+
+    async function worker() {
+      while (index < uniqueIds.length && !fatalError) {
+        const id = uniqueIds[index++];
+        try {
+          const level = await fetchLevelDetail(id, ttlMs);
+          if (level) {
+            out[id] = level;
+          }
+        } catch (err) {
+          fatalError = err?.apiError || {
+            ok: false,
+            message: err?.message || 'Error fetching level metadata.',
+          };
+        }
+      }
+    }
+
+    const workers = Array.from({ length: Math.min(CONCURRENCY, uniqueIds.length) }, () => worker());
+    await Promise.all(workers);
+
+    if (fatalError) {
+      return { ok: false, ...fatalError, levelsById: out };
+    }
+    return { ok: true, levelsById: out };
+  }
+
+  async function fetchTradeScore(toUsername, offer, request) {
+    return await fetchJson(
+      '/api/trades/score',
+      {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          accept: 'application/json',
+        },
+        body: JSON.stringify({
+          to: toUsername,
+          offer: Array.isArray(offer) ? offer : [],
+          request: Array.isArray(request) ? request : [],
+        }),
+      },
+      TIMEOUT_STATE_MS
+    );
+  }
+
+  globalThis.__DG_TRADE_API__ = {
+    fetchTradeDetail,
+    fetchLevelsById,
+    fetchTradeScore,
+  };
+
   startGiftObserver();
 
   if (globalThis.__DG_EXT_UI__?.init) {
     globalThis.__DG_EXT_UI__.init();
+  }
+  if (globalThis.__DG_THEME_UI__?.init) {
+    globalThis.__DG_THEME_UI__.init();
+  }
+  if (globalThis.__DG_TRADE_UI__?.init) {
+    globalThis.__DG_TRADE_UI__.init();
   }
 
   // Notify service worker that a demongacha.com tab is ready
