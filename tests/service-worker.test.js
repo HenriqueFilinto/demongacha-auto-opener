@@ -8,6 +8,7 @@ import {
   MODES,
   MSG,
   STATUS,
+  STORAGE_KEYS,
 } from '../src/core/constants.js';
 
 const VALID_WEBHOOK_URL =
@@ -768,6 +769,8 @@ test('injects content script fallback when existing tab has no listener yet', as
   assert.equal(mock.executedScripts.length, 1);
   assert.deepEqual(mock.executedScripts[0].files, [
     'src/content/in-site-ui.js',
+    'src/content/trade-ui.js',
+    'src/content/theme-ui.js',
     'src/content/content.js',
   ]);
   assert.equal(res.snapshot.runtime.username, 'demo_user');
@@ -1212,4 +1215,98 @@ test('defaults language to en, persists switch to pt, and localizes snapshot str
   const errRes = await mock.dispatchMessage({ type: MSG.OPEN_NOW });
   assert.equal(errRes.ok, false);
   assert.match(errRes.message, /Nenhuma aba/);
+});
+
+test('ANALYZE_TRADE computes deep trade breakdown and localized strings in active language', async () => {
+  mock.reset();
+  await mock.dispatchMessage({
+    type: MSG.UPDATE_SETTINGS,
+    patch: { language: 'pt' },
+  });
+
+  const res = await mock.dispatchMessage({
+    type: MSG.ANALYZE_TRADE,
+    trade: {
+      id: 42,
+      status: 'pending',
+      incoming: true,
+      from: 'trader_a',
+      to: 'demo_user',
+      fromGives: [
+        { id: 100, rank: 80, name: 'Cataclysm', tier: 'Legendary', holo: false, count: 1, value: 1000, youOwn: 0, youOwnHolo: 0 },
+      ],
+      toGives: [
+        { id: 101, rank: 85, name: 'Bloodbath', tier: 'Legendary', holo: false, count: 1, value: 1000, youOwn: 2, youOwnHolo: 0 },
+      ],
+      score: { lose: -500, gain: 1000, net: 500, value: { give: 1000, get: 1000 } },
+    },
+    levelsById: {
+      100: { id: 100, value: 1000, holoValue: 3000, points: 32000, p: 0.0005, perPack: 0.0025, holoP: 0.000025, active: true },
+      101: { id: 101, value: 1000, holoValue: 3000, points: 31000, p: 0.0005, perPack: 0.0025, holoP: 0.000025, active: true },
+    },
+  });
+
+  assert.equal(res.ok, true);
+  assert.equal(res.language, 'pt');
+  assert.equal(res.strings.taVerdictBIG_W, 'BIG W');
+  assert.equal(res.analysis.deltas.scoreNet, 500);
+  assert.equal(res.analysis.get.newLevelCount, 1);
+  assert.ok(['W', 'SLIGHT_W', 'BIG_W'].includes(res.analysis.verdict.code));
+});
+
+test('GET_THEME, PREVIEW_THEME, UPDATE_THEME, and RESET_THEME validate, persist, and clear custom CSS', async () => {
+  mock.reset();
+
+  const initial = await mock.dispatchMessage({ type: MSG.GET_THEME });
+  assert.equal(initial.ok, true);
+  assert.equal(initial.theme.enabled, false);
+  assert.equal(initial.css, '');
+  assert.equal(initial.strings.themesTab, 'Themes');
+
+  const rejected = await mock.dispatchMessage({
+    type: MSG.PREVIEW_THEME,
+    theme: {
+      enabled: true,
+      bgImageMode: 'custom',
+      bgImage: 'http://insecure.example.com/bg.png',
+    },
+  });
+  assert.equal(rejected.ok, false);
+  assert.equal(rejected.errorCode, 'INVALID_IMAGE_URL');
+
+  await mock.dispatchMessage({ type: MSG.UPDATE_SETTINGS, patch: { language: 'pt' } });
+  const saved = await mock.dispatchMessage({
+    type: MSG.UPDATE_THEME,
+    theme: {
+      enabled: true,
+      presetId: 'crimson_abyss',
+      bgImageMode: 'custom',
+      bgImage: 'https://cdn.example.com/bg.webp',
+      bgDim: 65,
+      bgBlur: 6,
+      panelOpacity: 85,
+      colors: {
+        bg: '#090508',
+        accentPrimary: '#ff4d5e',
+        accentSecondary: '#fb923c',
+      },
+    },
+  });
+
+  assert.equal(saved.ok, true);
+  assert.equal(saved.language, 'pt');
+  assert.equal(saved.strings.themesTab, 'Temas');
+  assert.match(saved.css, /https:\/\/cdn\.example\.com\/bg\.webp/);
+  assert.match(saved.css, /#ff4d5e/);
+  assert.equal(mock.localStore.has(STORAGE_KEYS.THEME), true);
+
+  const reloaded = await mock.dispatchMessage({ type: MSG.GET_THEME });
+  assert.equal(reloaded.theme.enabled, true);
+  assert.equal(reloaded.theme.bgImage, 'https://cdn.example.com/bg.webp');
+
+  const reset = await mock.dispatchMessage({ type: MSG.RESET_THEME });
+  assert.equal(reset.ok, true);
+  assert.equal(reset.theme.enabled, false);
+  assert.equal(reset.css, '');
+  assert.equal(mock.localStore.has(STORAGE_KEYS.THEME), false);
 });
