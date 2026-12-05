@@ -67,6 +67,7 @@ export const STORAGE_KEYS = Object.freeze({
   RUNTIME: 'dg_runtime',
   HISTORY: 'dg_history',
   STATS: 'dg_stats',
+  THEME: 'dg_theme',
 });
 
 export const SESSION_KEYS = Object.freeze({
@@ -90,6 +91,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   autoFavHoloEnabled: false,
   autoFavHoloMinRank: 1,
   autoFavHoloMaxRank: 150,
+  tradeAnalyzerEnabled: true,
   discordWebhookUrl: '',
 });
 
@@ -160,6 +162,7 @@ export const MSG = Object.freeze({
   FAVORITE_CARDS: 'FAVORITE_CARDS',
   APPLY_FAVORITES_COLLECTION: 'APPLY_FAVORITES_COLLECTION',
   NAVIGATE_EXT_SETTINGS: 'NAVIGATE_EXT_SETTINGS',
+  NAVIGATE_EXT_THEMES: 'NAVIGATE_EXT_THEMES',
 
   // Popup / In-site UI <-> Service worker
   GET_SNAPSHOT: 'GET_SNAPSHOT',
@@ -173,4 +176,9 @@ export const MSG = Object.freeze({
   OPEN_TARGET_TAB: 'OPEN_TARGET_TAB',
   OPEN_EXT_SETTINGS_TAB: 'OPEN_EXT_SETTINGS_TAB',
   TEST_DISCORD_WEBHOOK: 'TEST_DISCORD_WEBHOOK',
+  ANALYZE_TRADE: 'ANALYZE_TRADE',
+  GET_THEME: 'GET_THEME',
+  PREVIEW_THEME: 'PREVIEW_THEME',
+  UPDATE_THEME: 'UPDATE_THEME',
+  RESET_THEME: 'RESET_THEME',
 });
